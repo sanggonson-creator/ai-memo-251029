@@ -3,6 +3,9 @@
 import { revalidatePath } from 'next/cache'
 import { supabase } from '@/lib/supabase/client'
 import { Memo, MemoFormData } from '@/types/memo'
+import { Database } from '@/lib/supabase/database.types'
+
+type MemoRow = Database['public']['Tables']['memos']['Row']
 
 /**
  * 모든 메모 조회
@@ -19,7 +22,8 @@ export async function getMemos(): Promise<Memo[]> {
       throw new Error(error.message)
     }
 
-    return (data || []).map(memo => ({
+    const memos = data as MemoRow[] | null
+    return (memos || []).map(memo => ({
       id: memo.id,
       title: memo.title,
       content: memo.content,
@@ -57,14 +61,15 @@ export async function createMemo(formData: MemoFormData): Promise<Memo | null> {
 
     revalidatePath('/')
 
+    const memo = data as MemoRow
     return {
-      id: data.id,
-      title: data.title,
-      content: data.content,
-      category: data.category,
-      tags: data.tags || [],
-      createdAt: data.created_at,
-      updatedAt: data.updated_at,
+      id: memo.id,
+      title: memo.title,
+      content: memo.content,
+      category: memo.category,
+      tags: memo.tags || [],
+      createdAt: memo.created_at,
+      updatedAt: memo.updated_at,
     }
   } catch (error) {
     console.error('Failed to create memo:', error)
@@ -99,14 +104,15 @@ export async function updateMemo(
 
     revalidatePath('/')
 
+    const memo = data as MemoRow
     return {
-      id: data.id,
-      title: data.title,
-      content: data.content,
-      category: data.category,
-      tags: data.tags || [],
-      createdAt: data.created_at,
-      updatedAt: data.updated_at,
+      id: memo.id,
+      title: memo.title,
+      content: memo.content,
+      category: memo.category,
+      tags: memo.tags || [],
+      createdAt: memo.created_at,
+      updatedAt: memo.updated_at,
     }
   } catch (error) {
     console.error('Failed to update memo:', error)

@@ -21,11 +21,6 @@ const MarkdownPreview = dynamic(
   { ssr: false }
 )
 
-const commands = dynamic(
-  () => import('@uiw/react-md-editor').then((mod) => mod.commands),
-  { ssr: false }
-)
-
 interface MemoDetailModalProps {
   memo: Memo | null
   isOpen: boolean
@@ -179,49 +174,6 @@ export default function MemoDetailModal({
     }
   }
 
-  // 커스텀 툴바 명령어 설정
-  const getCustomCommands = () => {
-    if (typeof commands === 'object' && commands) {
-      return [
-        commands.bold,
-        commands.italic,
-        commands.strikethrough,
-        commands.divider,
-        commands.group(
-          [
-            commands.title1,
-            commands.title2,
-            commands.title3,
-            commands.title4,
-            commands.title5,
-            commands.title6,
-          ],
-          {
-            name: 'title',
-            groupName: 'title',
-            buttonProps: { 'aria-label': '제목 삽입' },
-          }
-        ),
-        commands.divider,
-        commands.link,
-        commands.quote,
-        commands.code,
-        commands.image,
-        commands.divider,
-        commands.unorderedListCommand,
-        commands.orderedListCommand,
-        commands.checkedListCommand,
-        commands.divider,
-        commands.hr,
-        commands.divider,
-        commands.codeEdit,
-        commands.codeLive,
-        commands.codePreview,
-      ]
-    }
-    return undefined
-  }
-
   return (
     <div
       className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
@@ -330,7 +282,6 @@ export default function MemoDetailModal({
                     }
                     preview="live"
                     height={500}
-                    commands={getCustomCommands()}
                     visibleDragbar={false}
                     textareaProps={{
                       placeholder: '메모 내용을 마크다운으로 입력하세요...',
